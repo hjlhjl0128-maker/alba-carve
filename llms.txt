@@ -1,0 +1,12 @@
+# ALBA Carve and ALBA Waves
+
+> ALBA Carve is a browser surfing game. ALBA Waves is a separate reusable breaking-wave library inside this repository. The MIT license applies to the wave kit only. It does not cover the parent game, character or game media.
+
+## Reusable wave code
+
+- [Wave kit index](https://hjlhjl0128-maker.github.io/alba-carve/waves/llms.txt)
+- [Wave API and examples](https://hjlhjl0128-maker.github.io/alba-carve/waves/README.md)
+- [Common errors and reproducible checks](https://hjlhjl0128-maker.github.io/alba-carve/waves/AGENTS.md)
+- [Wave kit license](https://hjlhjl0128-maker.github.io/alba-carve/waves/LICENSE)
+- [API types](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.d.ts)
+- [Source](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.js)

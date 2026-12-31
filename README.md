@@ -8,6 +8,16 @@
 
 ![파도 벽을 타고 올라가는 ALBA](preview.png)
 
+### ALBA Waves · 다른 작업에 파도 사용하기
+
+**[파도만 체험하기](https://hjlhjl0128-maker.github.io/alba-carve/waves/)**　·　[파도 소스 ZIP](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.zip)　·　[한국어 / English](waves/README.md)　·　[AI 개발 안내](waves/AGENTS.md)
+
+다른 게임이나 영상 작업에 파도를 가져다 쓸 수 있도록 수면 계산과 렌더링을 분리했습니다. 데모에서 **파도 단면**을 누르고 금색 선을 움직이면 같은 자리에서 수면 높이가 여러 개 나오는 이유를 볼 수 있습니다. 부표 예제와 [브라우저 검사](https://hjlhjl0128-maker.github.io/alba-carve/waves/checks.html)에는 이 문제를 재현할 수 있는 좌표와 확인 방법이 있습니다.
+
+The standalone WebGL 2 library, floating buoy, cross-section viewer and troubleshooting notes are in [waves/](waves/). The [MIT license](waves/LICENSE) applies only to that wave kit. The game, character, assets and gameplay video are excluded.
+
+**MIT 허가는 `waves/` 폴더의 파도 코드·예제·문서와 동일한 키트 ZIP에만 적용됩니다.** 본편 게임, 캐릭터, 게임 리소스와 영상은 제외됩니다.
+
 ### 플레이
 
 WebGL 2를 지원하는 PC 브라우저에서 플레이하세요. [게임 파일](index.html)을 다운로드해 열면 인터넷 연결 없이도 실행됩니다.
