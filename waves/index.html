@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="description" content="An interactive WebGL 2 breaking wave. Inspect a curled surface, follow a floating buoy, and reuse the wave in your own project.">
+<title>ALBA Waves · Ocean study</title>
+<style>
+:root{color-scheme:dark;--aqua:#a0f5de;--rule:#ffffff50}
+*{box-sizing:border-box}
+body{margin:0;background:#031822;color:white;font:14px/1.5 Arial,'Malgun Gothic',sans-serif}
+#ocean,.shade{position:fixed;inset:0;width:100%;height:100%}
+.shade{background:linear-gradient(180deg,#05122464,transparent 18%,transparent 58%,#021421dc);pointer-events:none}
+main{position:fixed;inset:0;padding:clamp(18px,3vw,48px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+header,footer,nav,.line,.links,.control,.brand,.state{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between}
+footer{flex-direction:column;align-items:stretch;gap:20px}
+header,footer{pointer-events:auto}
+.brand{gap:12px;font-size:18px;letter-spacing:.18em;font-weight:800;text-shadow:0 1px 9px #06243780}
+.brand span{font-weight:400;margin-left:-5px}
+svg{display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:42px;color:var(--aqua);stroke-width:2}
+.links{gap:18px;padding:5px 5px 5px 18px;border-radius:48px;background:#061e2cd9}
+button,a{cursor:pointer;border:0;background:none;text-decoration:none;color:inherit;font:inherit;font-weight:600;white-space:nowrap;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+button:hover,a:hover{color:var(--aqua)}
+#download{display:flex;gap:9px;align-items:center;background:#f4fff8;color:#073439;border-radius:48px;padding:9px 16px}
+#download:hover{background:var(--aqua)}
+#download svg,.control svg{width:18px}
+nav{gap:clamp(18px,2.6vw,38px)}
+nav button{position:relative;color:#c3d3da;font-size:clamp(14px,1.48vw,22px);padding:5px 0 9px}
+nav button[aria-pressed=true]{color:#fff}
+nav button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--aqua)}
+.state,.readout,#time,.tag{font:12px/1.45 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+.state{color:var(--aqua);gap:8px}
+.state::before{content:"";display:block;width:6px;height:6px;background:currentColor;border-radius:50%}
+.control{gap:18px}
+.control button{min-width:32px;min-height:36px;display:grid;place-items:center}
+#toggle{width:39px;height:39px;min-width:39px;color:#052830;background:white;border-radius:50%}
+#toggle:hover{background:var(--aqua)}
+#time{min-width:63px}
+input[type=range]{min-width:40px;flex:1;appearance:none;cursor:pointer;background:transparent;height:22px;margin:0;accent-color:var(--aqua)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--aqua) var(--fill),var(--rule) var(--fill));height:3px;border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-5px;background:white}
+.tag{color:var(--aqua);font-size:11px}
+#panel{align-self:flex-start;width:min(430px,100%);background:#031b27ed;border:1px solid #bcebe23b;border-radius:14px;padding:19px 20px;pointer-events:auto;box-shadow:0 12px 32px #011b2429}
+#panel p{font-size:13px;color:#c0d8da;margin:8px 0 5px}
+#graph{width:100%;display:block;height:154px;touch-action:none;cursor:crosshair}
+#panel label{display:flex;gap:14px;align-items:center;color:var(--aqua);font-size:13px}
+.readout{font-size:13px}
+#problem{position:fixed;z-index:4;top:33%;left:10%;right:10%;padding:22px;background:#072534;border-radius:12px;white-space:pre-wrap;max-height:40vh;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:660px){
+ main{padding:18px 15px 22px}.brand{font-size:13px;gap:7px;letter-spacing:.09em}.brand svg{width:30px}
+ .brand span{margin-left:-2px}.links{font-size:12px;gap:12px;padding-left:12px}#download{padding:8px 10px}#download svg{display:none}
+ .state{font-size:10px}.control{gap:8px}nav{gap:16px}#panel{padding:12px}#graph{height:125px}footer{gap:13px}
+}
+@media(max-width:485px){.state{display:none}#docs{display:none}.line nav{width:100%;justify-content:space-between}}
+@media(max-height:570px){#panel{padding:12px}#graph{height:83px}#panel p{display:none}footer{gap:7px}}
+</style>
+</head>
+<body>
+<canvas id="ocean" aria-label="Ocean"></canvas><div class="shade"></div>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 44 30" aria-hidden="true"><path d="M2 20C14 20 13 4 28 4c6 0 11 4 12 9-5-5-13-4-13 1 0 4 6 6 14 6M2 26c16 0 13-11 21-12-3 6 2 12 18 12"/></svg>ALBA <span>WAVES</span></div>
+<div class="links">
+<button id="lang">한국어</button>
+<a id="docs" href="https://github.com/hjlhjl0128-maker/alba-carve/tree/main/waves" target="_blank" rel="noopener">Docs</a>
+<a id="download" download href="./alba-waves.zip"><span>Get kit</span><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</div>
+</header>
+<footer>
+<section id="panel" hidden>
+ <div class="line"><span class="tag" id="label">SECTION / X–Y</span><span class="readout" id="count"></span></div>
+ <canvas id="graph" aria-label="Cross section"></canvas>
+ <label><span id="probeLabel">Probe X</span><input type="range" id="probe" min="-18" max="4" step=".02" value="-9.5" aria-label="Horizontal position"></label>
+ <p id="caption"></p>
+</section>
+<div class="line">
+ <nav aria-label="Example">
+  <button id="barrel" aria-pressed="true">Barrel</button>
+  <button id="float" aria-pressed="false">Buoy</button>
+  <button id="cut" aria-pressed="false">Cross section</button>
+ </nav>
+ <span id="info" class="state"></span>
+</div>
+<div class="control">
+ <button id="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path id="icon"/></svg></button>
+ <button id="reset" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+ <input type="range" id="clock" min="18.85" max="21.5" value="19.65" step=".001" aria-label="Simulation time">
+ <span id="time"></span>
+ <button id="speed">0.5×</button>
+ <button id="screen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+</footer>
+</main>
+<output id="problem" hidden></output>
+<script src="alba-waves.js"></script>
+<script src="buoy.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

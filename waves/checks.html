@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALBA Waves · Runtime checks</title>
+<style>
+body{background:#082331;color:#ecf5f2;font:16px/1.6 system-ui;margin:auto;max-width:860px;padding:4vw}
+canvas{width:100%;height:auto;border-radius:14px}
+pre{font:14px/1.65 monospace;white-space:pre-wrap}
+h1{line-height:1.2}a,#status{color:#96f6d7}
+</style>
+<a href="./index.html">← ALBA Waves</a>
+<h1>Surface checks</h1>
+<canvas width="840" height="420" aria-label="WebGL test render"></canvas>
+<p id="status">Running…</p>
+<pre id="log"></pre>
+<script src="alba-waves.js"></script>
+<script src="buoy.js"></script>
+<script>
+// MIT · Copyright (c) 2026 hjlhjl0128-maker
+// Regression cases for other developers and coding agents. Check geometric
+// relationships instead of driver-specific pixel values.
+const report=document.getElementById('status'),log=document.getElementById('log')
+let count=0
+function check(ok,label){
+  if(!ok)throw Error(label)
+  log.textContent+='PASS  '+label+'\n'
+  count++
+}
+function throws(fn){try{fn();return false}catch{return true}}
+try{
+  const canvas=document.querySelector('canvas')
+  const sea=AlbaWaves.create(canvas,{quality:'low'})
+  const gl=sea.gl
+  const t=21.32,z=121,x=AlbaWaves.ridgeAt(z,t)-9.5
+  sea.setTime(t)
+  const floor=sea.sample(x,z)
+  check(floor&&floor.layers.length>=3,'A single vertical probe can meet the floor, underside and roof')
+  log.textContent+='      heights [m] '+floor.layers.map(h=>h.height.toFixed(3)).join(', ')+'\n'
+  const high=sea.sample(x,z,{layer:'top'})
+  check(floor.height<high.height && floor.height===floor.layers[0].height,'Bottom and top select distinct intersections')
+  const middle=sea.sample(x,z,{layer:'nearest',referenceY:floor.layers[1].height})
+  check(Math.abs(middle.height-floor.layers[1].height)<.01,'Nearest follows the supplied height')
+  check(floor.layers.every((p,i)=>Number.isFinite(p.height)&&Math.abs(Math.hypot(...p.normal)-1)<.001&&(!i||p.height>=floor.layers[i-1].height)),'Sorted hits with unit normals')
+  const batch=sea.sampleMany([{x,z},{x,z,layer:'top'},{x:x-14,z}])
+  check(batch.length===3&&Math.abs(batch[0].height-floor.height)<.01&&Math.abs(batch[1].height-high.height)<.01,'Batch order and scalar results agree')
+  const curve=sea.section(x,z,36,400)
+  check(curve.some((p,i)=>i&&p.x<curve[i-1].x),'The wave folds in world X even as material X increases')
+  check(throws(()=>sea.sample(x,z,{layer:'nearest'}))&&throws(()=>sea.setTime(NaN))&&throws(()=>sea.sample(0,Infinity)),'Invalid input does not silently select a layer')
+  sea.setTime(19.65)
+  const start=sea.sample(42.16,106)
+  check(start&&Number.isFinite(start.height)&&start.layers.length===1,'Single crossing near the initial camera')
+  sea.setTime(t)
+  check(Math.abs(sea.sample(x,z).height-floor.height)<.01,'Seeking the clock backwards and forwards is reproducible')
+  const buoy=makeBuoy(sea)
+  sea.setTime(19.65)
+  buoy.update(42.16,106)
+  const passes=[]
+  sea.render(19.65,{draw(frame){passes.push(frame.mirrored);buoy.draw(frame)}})
+  check(passes.join(',')==='true,false','Reflection and main pass render one shared pose')
+  const pixels=new Uint8Array(4*canvas.width*canvas.height)
+  gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+  let dark=255,light=0
+  for(let i=0;i<pixels.length;i+=64){dark=Math.min(dark,pixels[i]);light=Math.max(light,pixels[i])}
+  check(light-dark>45&&gl.getError()===gl.NO_ERROR,'Rendered frame has contrast and WebGL reports no errors')
+  buoy.dispose();sea.dispose();sea.dispose()
+  check(throws(()=>sea.render(0)),'Released resources reject future frames')
+  report.textContent='PASS · '+count+' checks'
+  document.title='PASS · ALBA Waves'
+}catch(e){
+  report.textContent='FAIL · '+e.message.slice(0,400)
+  report.style.color='#ffa792'
+  document.title='FAIL · ALBA Waves'
+}
+</script>
+</html>

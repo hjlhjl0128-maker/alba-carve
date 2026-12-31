@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBA Waves · Minimal</title>
+<style>
+body{margin:0;background:#082431;color:white}
+canvas{display:block;width:100vw;height:100dvh}
+</style>
+<canvas aria-label="Breaking wave"></canvas>
+<script src="./alba-waves.js"></script>
+<script>
+  // MIT · 2026 hjlhjl0128-maker · see LICENSE
+  const sea = AlbaWaves.create(document.querySelector("canvas"))
+  function resize(){
+    sea.resize(innerWidth, innerHeight, Math.min(1, 1440 / innerWidth))
+  }
+  resize()
+  addEventListener("resize", resize)
+  let start
+  function frame(now){
+    start ??= now
+    const seconds = 19.65 + (now - start) / 1000
+    sea.render(seconds)
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+</script>
+</html>

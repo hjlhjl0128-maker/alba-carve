@@ -1,0 +1,23 @@
+# ALBA Waves
+
+> A reusable WebGL 2 curling ocean surface for games and visual work. Classic browser JavaScript with embedded GLSL. MIT only for the wave library, examples and notes under /waves/. The parent game and its assets are excluded.
+
+## Start here
+
+- [Readme in English and Korean](https://hjlhjl0128-maker.github.io/alba-carve/waves/README.md)
+- [Integration notes, failure cases and verification](https://hjlhjl0128-maker.github.io/alba-carve/waves/AGENTS.md)
+- [Public API and coordinate types](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.d.ts)
+- [License](https://hjlhjl0128-maker.github.io/alba-carve/waves/LICENSE)
+
+## Executable references
+
+- [Minimal HTML](https://github.com/hjlhjl0128-maker/alba-carve/blob/main/waves/minimal.html)
+- [Library source](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.js)
+- [Five-point buoy contact example](https://hjlhjl0128-maker.github.io/alba-carve/waves/buoy.js)
+- [Interactive wave and cross-section viewer](https://hjlhjl0128-maker.github.io/alba-carve/waves/)
+- [Runtime regression checks](https://hjlhjl0128-maker.github.io/alba-carve/waves/checks.html)
+- [Download wave-only kit](https://hjlhjl0128-maker.github.io/alba-carve/waves/alba-waves.zip)
+
+## Reproduction case
+
+One world X,Z can have multiple heights. At time 21.32 seconds and Z=121 m, use X=AlbaWaves.ridgeAt(121,21.32)-9.5. Call ocean.setTime(21.32) before ocean.sample(x,121). Compare the ordered layers and choose bottom, top or nearest with referenceY. All time inputs use seconds. +Y is up.
