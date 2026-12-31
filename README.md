@@ -1,3 +1,5 @@
+**ChatGPT 아스트라 6.3과 함께 만든 프리스타일 서핑 게임**
+
 # ALBA Carve
 
 **[브라우저에서 바로 플레이](https://hjlhjl0128-maker.github.io/alba-carve/)**　·　[7초 플레이 영상](Alba-Carve-530PM.mp4)
